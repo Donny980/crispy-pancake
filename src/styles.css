@@ -70,3 +70,31 @@ button { color: inherit; }
   .hero-copy h1 { font-size: 38px; }
   .bottom-bar span:last-child { display: none; }
 }
+.room-list {
+  list-style: none;
+  margin: 0 0 13px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.room-list li {
+  position: relative;
+  padding-left: 12px;
+  color: #c9d7ca;
+  font-size: 10px;
+  line-height: 1.4;
+}
+.room-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: .48em;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #e9d19d;
+}
+@media (max-width: 700px) {
+  .room-list { gap: 4px; margin-bottom: 9px; }
+  .room-list li { font-size: 8px; }
+}
