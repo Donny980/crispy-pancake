@@ -10,7 +10,7 @@ export default function App() {
   return (
     <main className="app-shell">
       <div className="scene-wrap">
-        <IslandScene selectedZone={selected} />
+        <IslandScene selectedZone={selected} onSelect={setSelected} />
       </div>
 
       <header className="topbar">
