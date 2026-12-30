@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { ContactShadows, Environment, Float, Sparkles } from '@react-three/drei'
 import Building from './Building'
@@ -8,6 +9,7 @@ import { zones, type ZoneName } from '../data/zones'
 type IslandSceneProps = {
   selectedZone: ZoneName | null
   onSelect: (zone: ZoneName) => void
+  onClearSelection: () => void
 }
 
 type PalmPlacement = {
@@ -31,12 +33,18 @@ const defaultFocus = {
   target: [0, 1.2, 0] as [number, number, number],
 }
 
-export default function IslandScene({ selectedZone, onSelect }: IslandSceneProps) {
+export default function IslandScene({ selectedZone, onSelect, onClearSelection }: IslandSceneProps) {
+  const [hoveredZone, setHoveredZone] = useState<ZoneName | null>(null)
   const selected = zones.find((zone) => zone.name === selectedZone)
   const focus = selected?.camera ?? defaultFocus
 
   return (
-    <Canvas shadows camera={{ position: defaultFocus.position, fov: 42 }} dpr={[1, 1.5]}>
+    <Canvas
+      shadows
+      camera={{ position: defaultFocus.position, fov: 42 }}
+      dpr={[1, 1.5]}
+      style={{ cursor: hoveredZone ? 'pointer' : 'grab' }}
+    >
       <color attach="background" args={['#9bd6cc']} />
       <fog attach="fog" args={['#9bd6cc', 18, 42]} />
       <ambientLight intensity={0.8} />
@@ -44,11 +52,26 @@ export default function IslandScene({ selectedZone, onSelect }: IslandSceneProps
       <Environment preset="sunset" />
       <Sparkles count={55} scale={[24, 8, 24]} size={2} speed={0.18} color="#fff0bd" />
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.18, 0]} receiveShadow>
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, -0.18, 0]}
+        receiveShadow
+        onClick={(event) => {
+          event.stopPropagation()
+          onClearSelection()
+        }}
+      >
         <circleGeometry args={[14, 96]} />
         <meshStandardMaterial color="#e8d5a5" roughness={0.95} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.32, 0]}>
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, -0.32, 0]}
+        onClick={(event) => {
+          event.stopPropagation()
+          onClearSelection()
+        }}
+      >
         <circleGeometry args={[42, 96]} />
         <meshPhysicalMaterial color="#2e9f9b" roughness={0.24} metalness={0.12} />
       </mesh>
@@ -66,7 +89,9 @@ export default function IslandScene({ selectedZone, onSelect }: IslandSceneProps
           color={zone.building.color}
           label={zone.name}
           selected={selectedZone === zone.name}
+          dimmed={selectedZone !== null && selectedZone !== zone.name}
           onSelect={onSelect}
+          onHover={setHoveredZone}
         />
       ))}
 
@@ -81,27 +106,6 @@ export default function IslandScene({ selectedZone, onSelect }: IslandSceneProps
 
       {palms.map((palm, index) => (
         <PalmTree key={index} position={palm.position} scale={palm.scale} />
-      ))}
-
-      {zones.map((zone) => (
-        <mesh
-          key={zone.id}
-          position={[zone.position[0], zone.building.height + 0.25, zone.position[2]]}
-          onClick={(event) => {
-            event.stopPropagation()
-            onSelect(zone.name)
-          }}
-          onPointerOver={(event) => {
-            event.stopPropagation()
-            document.body.style.cursor = 'pointer'
-          }}
-          onPointerOut={() => {
-            document.body.style.cursor = 'auto'
-          }}
-        >
-          <sphereGeometry args={[0.24, 20, 20]} />
-          <meshStandardMaterial color="#f6d58a" emissive="#f6b84c" emissiveIntensity={1.1} />
-        </mesh>
       ))}
 
       <Float speed={1.2} floatIntensity={0.2}>
