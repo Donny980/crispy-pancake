@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSpring } from '@react-spring/three'
 import { useFrame, useThree } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
+import { Html, OrbitControls } from '@react-three/drei'
 import type { ElementRef } from 'react'
 
 type ControlsRef = ElementRef<typeof OrbitControls>
@@ -21,6 +21,7 @@ const defaultFocus = {
 
 export default function CameraRig({ focus }: CameraRigProps) {
   const controls = useRef<ControlsRef>(null)
+  const transitionId = useRef(0)
   const { camera } = useThree()
   const [mode, setMode] = useState<CameraMode>('free')
 
@@ -38,9 +39,11 @@ export default function CameraRig({ focus }: CameraRigProps) {
     const activeControls = controls.current
     if (!activeControls) return
 
-    // Start each transition from the camera's actual position. This preserves
-    // the user's last free-camera view instead of jumping from an old preset.
+    // Invalidate the previous request before stopping it. A stopped spring may
+    // still deliver onRest, but only the newest request may release the camera.
+    const requestId = ++transitionId.current
     springApi.stop()
+
     springApi.set({
       px: camera.position.x,
       py: camera.position.y,
@@ -59,9 +62,19 @@ export default function CameraRig({ focus }: CameraRigProps) {
       ty: focus.target[1],
       tz: focus.target[2],
       onRest: (result) => {
-        if (result.finished) setMode('free')
+        if (result.finished && transitionId.current === requestId) {
+          setMode('free')
+        }
       },
     })
+
+    return () => {
+      // Invalidate callbacks from this effect before stopping its animation.
+      if (transitionId.current === requestId) {
+        transitionId.current += 1
+        springApi.stop()
+      }
+    }
   }, [
     camera,
     focus.position[0],
@@ -74,8 +87,6 @@ export default function CameraRig({ focus }: CameraRigProps) {
   ])
 
   useFrame(() => {
-    // The spring owns the camera only during an intentional transition.
-    // In free mode OrbitControls has exclusive control.
     if (mode !== 'transitioning' || !controls.current) return
 
     camera.position.set(springs.px.get(), springs.py.get(), springs.pz.get())
@@ -84,15 +95,25 @@ export default function CameraRig({ focus }: CameraRigProps) {
   })
 
   return (
-    <OrbitControls
-      ref={controls}
-      makeDefault
-      enabled={mode === 'free'}
-      minDistance={7}
-      maxDistance={27}
-      maxPolarAngle={Math.PI / 2.05}
-      enableDamping
-      dampingFactor={0.06}
-    />
+    <>
+      <OrbitControls
+        ref={controls}
+        makeDefault
+        enabled={mode === 'free'}
+        minDistance={7}
+        maxDistance={27}
+        maxPolarAngle={Math.PI / 2.05}
+        enableDamping
+        dampingFactor={0.06}
+      />
+      {mode === 'transitioning' && (
+        <Html fullscreen style={{ pointerEvents: 'none' }} zIndexRange={[100, 0]}>
+          <div className="camera-transition-indicator" role="status" aria-live="polite">
+            <span className="camera-transition-dot" />
+            MOVING TO DESTINATION
+          </div>
+        </Html>
+      )}
+    </>
   )
 }
