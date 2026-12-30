@@ -7,6 +7,7 @@ import { zones, type ZoneName } from '../data/zones'
 
 type IslandSceneProps = {
   selectedZone: ZoneName | null
+  onSelect: (zone: ZoneName) => void
 }
 
 type PalmPlacement = {
@@ -30,7 +31,7 @@ const defaultFocus = {
   target: [0, 1.2, 0] as [number, number, number],
 }
 
-export default function IslandScene({ selectedZone }: IslandSceneProps) {
+export default function IslandScene({ selectedZone, onSelect }: IslandSceneProps) {
   const selected = zones.find((zone) => zone.name === selectedZone)
   const focus = selected?.camera ?? defaultFocus
 
@@ -81,7 +82,7 @@ export default function IslandScene({ selectedZone }: IslandSceneProps) {
       ))}
 
       {zones.map((zone) => (
-        <mesh key={zone.id} position={[zone.position[0], zone.building.height + 0.25, zone.position[2]]}>
+        <mesh key={zone.id} position={[zone.position[0], zone.building.height + 0.25, zone.position[2]]} onClick={() => onSelect(zone.name)} onPointerOver={(event) => { event.stopPropagation(); document.body.style.cursor = "pointer" }} onPointerOut={() => { document.body.style.cursor = "auto" }}>
           <sphereGeometry args={[0.24, 20, 20]} />
           <meshStandardMaterial color="#f6d58a" emissive="#f6b84c" emissiveIntensity={1.1} />
         </mesh>
