@@ -65,6 +65,8 @@ export default function IslandScene({ selectedZone, onSelect }: IslandSceneProps
           height={zone.building.height}
           color={zone.building.color}
           label={zone.name}
+          selected={selectedZone === zone.name}
+          onSelect={onSelect}
         />
       ))}
 
@@ -82,7 +84,21 @@ export default function IslandScene({ selectedZone, onSelect }: IslandSceneProps
       ))}
 
       {zones.map((zone) => (
-        <mesh key={zone.id} position={[zone.position[0], zone.building.height + 0.25, zone.position[2]]} onClick={() => onSelect(zone.name)} onPointerOver={(event) => { event.stopPropagation(); document.body.style.cursor = "pointer" }} onPointerOut={() => { document.body.style.cursor = "auto" }}>
+        <mesh
+          key={zone.id}
+          position={[zone.position[0], zone.building.height + 0.25, zone.position[2]]}
+          onClick={(event) => {
+            event.stopPropagation()
+            onSelect(zone.name)
+          }}
+          onPointerOver={(event) => {
+            event.stopPropagation()
+            document.body.style.cursor = 'pointer'
+          }}
+          onPointerOut={() => {
+            document.body.style.cursor = 'auto'
+          }}
+        >
           <sphereGeometry args={[0.24, 20, 20]} />
           <meshStandardMaterial color="#f6d58a" emissive="#f6b84c" emissiveIntensity={1.1} />
         </mesh>
