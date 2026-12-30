@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { ContactShadows, Environment, Float, Html, OrbitControls, Sparkles } from '@react-three/drei'
-import * as THREE from 'three'
 
 type ZoneName = 'Innovation Lab' | 'Command Center' | 'Ocean Lounge'
+type PalmPlacement = { position: [number, number, number]; scale: number }
 
 const zones: { name: ZoneName; detail: string; position: [number, number, number] }[] = [
   { name: 'Innovation Lab', detail: 'A future home for experiments, prototypes, and new ideas.', position: [-4.2, 1.2, -1.2] },
@@ -11,10 +11,17 @@ const zones: { name: ZoneName; detail: string; position: [number, number, number
   { name: 'Ocean Lounge', detail: 'A quiet place to think, recharge, and connect.', position: [4.1, 1.15, -1.1] },
 ]
 
+const palms: PalmPlacement[] = [
+  { position: [-8, 0, -5], scale: 1.1 }, { position: [-7, 0, 4], scale: 0.85 },
+  { position: [7, 0, 4], scale: 1 }, { position: [8, 0, -5], scale: 1.15 },
+  { position: [-2, 0, 7], scale: 0.72 }, { position: [3, 0, 7], scale: 0.8 },
+  { position: [-9, 0, 0], scale: 0.75 }, { position: [9, 0, 0], scale: 0.85 },
+]
+
 function PalmTree({ position, scale = 1 }: { position: [number, number, number]; scale?: number }) {
   const leaves = Array.from({ length: 7 }, (_, index) => {
     const angle = (index / 7) * Math.PI * 2
-    return { angle, rotation: [0.35, angle, -0.25] as [number, number, number] }
+    return { rotation: [0.35, angle, -0.25] as [number, number, number] }
   })
 
   return (
@@ -99,10 +106,7 @@ function IslandScene({ onSelect }: { onSelect: (zone: ZoneName) => void }) {
         <meshStandardMaterial color="#d9e9dc" roughness={0.35} />
       </mesh>
 
-      {[
-        [-8, 0, -5, 1.1], [-7, 0, 4, 0.85], [7, 0, 4, 1], [8, 0, -5, 1.15],
-        [-2, 0, 7, 0.72], [3, 0, 7, 0.8], [-9, 0, 0, 0.75], [9, 0, 0, 0.85],
-      ].map(([x, y, z, scale], index) => <PalmTree key={index} position={[x, y, z]} scale={scale} />)}
+      {palms.map((palm, index) => <PalmTree key={index} position={palm.position} scale={palm.scale} />)}
 
       {zones.map((zone) => (
         <mesh key={zone.name} position={zone.position} onClick={() => onSelect(zone.name)}>
